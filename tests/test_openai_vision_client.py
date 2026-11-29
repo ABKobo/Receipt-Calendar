@@ -1,10 +1,12 @@
 import base64
+import socket
+import ssl
 import sys
 import types
 
 import pytest
 
-from openai_vision_client import OpenAIVisionClient, OpenAIVisionClientError
+from openai_vision_client import OpenAIVisionClient, OpenAIVisionClientError, _classify_error
 
 
 IMAGE_BYTES = b"\xff\xd8\xffreceipt"
@@ -86,3 +88,32 @@ def test_wraps_sdk_errors_without_exposing_api_key(monkeypatch):
         OpenAIVisionClient().analyze(IMAGE_BYTES, "prompt", "secret-key")
 
     assert "secret-key" not in str(error.value)
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (socket.gaierror("dns failure"), "network_dns"),
+        (ConnectionRefusedError("connection refused"), "network_connection_refused"),
+        (TimeoutError("timed out"), "network_timeout"),
+        (ssl.SSLError("tls failure"), "network_tls"),
+        (ConnectionError("connection failed"), "network_other"),
+    ],
+)
+def test_classifies_network_errors_without_exposing_messages(error, expected):
+    code = _classify_error(error)
+
+    assert code == expected
+    assert str(error) not in code
+
+
+def test_network_fallback_preserves_safe_code_without_raw_error(monkeypatch):
+    responses = FakeResponses(error=ConnectionRefusedError("refused secret-key"))
+    install_fake_openai(monkeypatch, responses)
+
+    with pytest.raises(OpenAIVisionClientError) as error:
+        OpenAIVisionClient().analyze(IMAGE_BYTES, "prompt", "secret-key")
+
+    assert error.value.code == "network_connection_refused"
+    assert "secret-key" not in str(error.value)
+    assert "refused" not in str(error.value)

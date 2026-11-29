@@ -1,5 +1,7 @@
 import base64
 import os
+import socket
+import ssl
 
 
 class OpenAIVisionClientError(RuntimeError):
@@ -54,10 +56,18 @@ def _classify_error(error: Exception) -> str:
         return "authentication"
     if "ratelimit" in error_name or status_code == 429:
         return "rate_limit"
-    if "connection" in error_name or "timeout" in error_name:
-        return "network"
     if "badrequest" in error_name or "invalidrequest" in error_name:
         return "invalid_request"
+    if isinstance(error, socket.gaierror):
+        return "network_dns"
+    if isinstance(error, ssl.SSLError):
+        return "network_tls"
+    if isinstance(error, (TimeoutError,)) or "timeout" in error_name:
+        return "network_timeout"
+    if isinstance(error, ConnectionRefusedError):
+        return "network_connection_refused"
+    if isinstance(error, ConnectionError) or "connection" in error_name:
+        return "network_other"
     return "unknown"
 
 

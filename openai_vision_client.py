@@ -5,6 +5,10 @@ import os
 class OpenAIVisionClientError(RuntimeError):
     """Safe adapter error that never contains credentials."""
 
+    def __init__(self, message: str, code: str = "unknown"):
+        super().__init__(message)
+        self.code = code
+
 
 class OpenAIVisionClient:
     def __init__(self, model: str | None = None):
@@ -13,7 +17,9 @@ class OpenAIVisionClient:
     def analyze(self, image_bytes: bytes, prompt: str, api_key: str | None = None) -> str:
         key = api_key or os.getenv("VISION_LLM_API_KEY")
         if not key:
-            raise OpenAIVisionClientError("VISION_LLM_API_KEY is not configured")
+            raise OpenAIVisionClientError(
+                "VISION_LLM_API_KEY is not configured", code="api_key_missing"
+            )
 
         data_url = _image_data_url(image_bytes)
         try:
@@ -36,7 +42,23 @@ class OpenAIVisionClient:
         except OpenAIVisionClientError:
             raise
         except Exception as error:
-            raise OpenAIVisionClientError("OpenAI Vision request failed") from error
+            raise OpenAIVisionClientError(
+                "OpenAI Vision request failed", code=_classify_error(error)
+            ) from error
+
+
+def _classify_error(error: Exception) -> str:
+    error_name = type(error).__name__.lower()
+    status_code = getattr(error, "status_code", None)
+    if "authentication" in error_name or "permission" in error_name:
+        return "authentication"
+    if "ratelimit" in error_name or status_code == 429:
+        return "rate_limit"
+    if "connection" in error_name or "timeout" in error_name:
+        return "network"
+    if "badrequest" in error_name or "invalidrequest" in error_name:
+        return "invalid_request"
+    return "unknown"
 
 
 def _image_data_url(image_bytes: bytes) -> str:

@@ -2,6 +2,7 @@ import json
 import os
 
 from manual_fallback import create_manual_fallback_draft
+from openai_vision_client import OpenAIVisionClientError
 from receipt_normalization import normalize_receipt
 from receipt_validation import validate_receipt
 
@@ -23,6 +24,9 @@ def analyze_receipt_image(image_bytes: bytes, client, api_key: str | None = None
 
     try:
         response = client.analyze(image_bytes, EXTRACTION_PROMPT, key)
+    except OpenAIVisionClientError as error:
+        reason = "api_key_missing" if error.code == "api_key_missing" else f"llm_{error.code}"
+        return create_manual_fallback_draft(reason)
     except Exception:
         return create_manual_fallback_draft("llm_request_failed")
 

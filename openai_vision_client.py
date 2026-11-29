@@ -25,7 +25,7 @@ class OpenAIVisionClient:
         try:
             from openai import OpenAI
 
-            client = OpenAI(api_key=key)
+            client = OpenAI(api_key=key, max_retries=0)
             response = client.responses.create(
                 model=self.model,
                 input=[

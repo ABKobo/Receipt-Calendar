@@ -27,7 +27,7 @@ class FakeOpenAI:
     responses = None
     init_calls = []
 
-    def __init__(self, api_key):
+    def __init__(self, api_key, **kwargs):
         self.init_calls.append(api_key)
         self.responses = type("ResponsesNamespace", (), {"create": FakeOpenAI.responses.create})()
 

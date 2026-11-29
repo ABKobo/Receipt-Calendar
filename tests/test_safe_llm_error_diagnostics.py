@@ -29,7 +29,7 @@ def test_openai_authentication_error_is_classified_without_original_message(monk
             raise AuthenticationError("invalid api key secret-value")
 
     class FakeOpenAI:
-        def __init__(self, api_key):
+        def __init__(self, api_key, **kwargs):
             self.responses = FakeResponses()
 
     monkeypatch.setitem(sys.modules, "openai", types.SimpleNamespace(OpenAI=FakeOpenAI))

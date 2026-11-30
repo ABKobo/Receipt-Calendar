@@ -17,4 +17,14 @@ describe("frontend foundation", () => {
 
     expect(await screen.findByRole("main", { name: "Receipt Review" })).toBeInTheDocument();
   });
+
+  it("shows clear navigation and upload guidance", async () => {
+    render(<App />);
+
+    expect(screen.getByText(/your receipts, organized/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /review receipt/i }));
+
+    expect(await screen.findByRole("button", { name: /back to calendar/i })).toBeInTheDocument();
+    expect(screen.getByText(/upload a jpeg or png/i)).toBeInTheDocument();
+  });
 });

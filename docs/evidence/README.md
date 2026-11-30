@@ -20,7 +20,7 @@ Only mark an item verified after collecting the named artifact or URL.
 | Agent | Independent review | `docs/evidence/review-2026-11-30.md` | [x] |
 | Agent | Review fix commit | `5895b9b` (navigation fix) | [x] |
 | GitHub | Pull Request URL | <https://github.com/ABKobo/Receipt-Calendar/pull/1> | [x] |
-| GitHub | Merge status | GitHub | [ ] |
+| GitHub | Merge status | PR #1 merged; verified via GitHub API | [x] |
 | Deploy | Health URL | deployment platform | [ ] |
 
 Screenshots must be captured from the real application or CI. Never use mock output as evidence of a real LLM call, and never include keys or receipt PII.

@@ -13,13 +13,13 @@ Only mark an item verified after collecting the named artifact or URL.
 | LLM | Mocked adapter/analyzer/fallback tests | `tests/` | [x] |
 | LLM | Successful real LLM call | safe smoke report | [ ] |
 | DevOps | Docker build and healthcheck | `docs/evidence/docker-2026-11-30.md` | [x] |
-| DevOps | Blocked CI run | GitHub Actions URL/screenshot | [ ] |
-| DevOps | Successful CI run | GitHub Actions URL/screenshot | [ ] |
+| DevOps | Blocked CI run | `docs/evidence/ci-2026-11-30.md` | [x] |
+| DevOps | Successful CI run | `docs/evidence/ci-2026-11-30.md` | [x] |
 | Agent | Rules | `AGENTS.md` | [x] |
 | Agent | Plan | `PLAN.md` | [x] |
 | Agent | Independent review | `docs/evidence/review-2026-11-30.md` | [x] |
 | Agent | Review fix commit | `5895b9b` (navigation fix) | [x] |
-| GitHub | Pull Request URL | GitHub | [ ] |
+| GitHub | Pull Request URL | <https://github.com/ABKobo/Receipt-Calendar/pull/1> | [x] |
 | GitHub | Merge status | GitHub | [ ] |
 | Deploy | Health URL | deployment platform | [ ] |
 

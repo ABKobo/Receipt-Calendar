@@ -6,6 +6,7 @@ services:
     environment:
       VISION_LLM_API_KEY: ${VISION_LLM_API_KEY:-}
       VISION_LLM_MODEL: ${VISION_LLM_MODEL:-gpt-4o-mini}
+      RECEIPT_DB_PATH: /app/data/receipt_calendar.sqlite3
     volumes:
       - receipt_data:/app/data
 

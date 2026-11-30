@@ -1,6 +1,7 @@
 from datetime import date
 import csv
 import io
+import os
 import re
 
 from fastapi import Body, FastAPI, File, HTTPException, Query, UploadFile
@@ -14,7 +15,9 @@ from vision_receipt_analyzer import MAX_IMAGE_BYTES, _is_supported_image
 
 app = FastAPI()
 receipt_analyzer = RealReceiptAnalyzer()
-receipt_repository = ReceiptRepository("receipt_calendar.sqlite3")
+receipt_repository = ReceiptRepository(
+    os.getenv("RECEIPT_DB_PATH", "receipt_calendar.sqlite3")
+)
 
 
 @app.get("/health")

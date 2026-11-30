@@ -36,9 +36,38 @@ python -m pytest -q
 
 All automated LLM tests use mocks/fakes and do not call the network.
 
+Frontend setup and tests:
+
+```powershell
+cd frontend
+npm install
+npm run test:run
+npm run build
+```
+
+Run the frontend dev server in a second terminal with `npm run dev`. The backend must be running on port 8000; configure a Vite proxy before using a hosted frontend build.
+
+## API examples
+
+- `POST /receipts/analyze`: multipart image upload; returns an unconfirmed draft.
+- `POST /receipts/confirm`: accepts reviewed JSON and persists it as confirmed.
+- `GET /receipts` and `GET /receipts/{id}`: confirmed receipts only.
+- `GET /calendar?month=YYYY-MM`: confirmed receipts grouped by date.
+- `GET /receipts/export?format=csv` or `format=tsv`: confirmed receipt items.
+
+## Docker
+
+With Docker running:
+
+```powershell
+docker compose up --build
+```
+
+The API is then available at `http://localhost:8000`. Do not place API keys in the compose file; pass them through the environment or a secret manager.
+
 ## Product status
 
-Backend analysis, fallback, confirmation, persistence, and monthly calendar APIs are implemented. React frontend, export, Docker, CI, deployment, and submission evidence are still in progress; this README will be updated as those items are verified.
+Backend analysis, fallback, confirmation, persistence, monthly calendar, and CSV/TSV export APIs are implemented. The React frontend foundation, Calendar UI, and draft review flow are implemented and tested. Docker runtime verification, CI evidence, deployment, and submission screenshots remain in progress.
 
 ## Privacy
 

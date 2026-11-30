@@ -1,0 +1,26 @@
+# Evidence checklist
+
+Only mark an item verified after collecting the named artifact or URL.
+
+| Rubric | Evidence | Location / URL | Verified |
+|---|---|---|---|
+| Product | README and run instructions | `README.md` | [x] |
+| Product | Upload → draft → edit → confirm screenshot | `docs/evidence/screenshots/` | [ ] |
+| Product | Calendar and multiple receipts screenshot | `docs/evidence/screenshots/` | [ ] |
+| Product | CSV/TSV export evidence | `docs/evidence/` | [ ] |
+| TDD | Test-before-feature history | `git log --oneline` | [x] |
+| TDD | UI Red/Green tests | commits `2b4ef71`, `568da78` | [x] |
+| LLM | Mocked adapter/analyzer/fallback tests | `tests/` | [x] |
+| LLM | Successful real LLM call | safe smoke report | [ ] |
+| DevOps | Docker build | local Docker output | [ ] |
+| DevOps | Blocked CI run | GitHub Actions URL/screenshot | [ ] |
+| DevOps | Successful CI run | GitHub Actions URL/screenshot | [ ] |
+| Agent | Rules | `AGENTS.md` | [x] |
+| Agent | Plan | `PLAN.md` | [x] |
+| Agent | Independent review | review report | [ ] |
+| Agent | Review fix commit | Git history | [ ] |
+| GitHub | Pull Request URL | GitHub | [ ] |
+| GitHub | Merge status | GitHub | [ ] |
+| Deploy | Health URL | deployment platform | [ ] |
+
+Screenshots must be captured from the real application or CI. Never use mock output as evidence of a real LLM call, and never include keys or receipt PII.

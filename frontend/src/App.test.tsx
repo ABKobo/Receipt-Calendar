@@ -8,4 +8,13 @@ describe("frontend foundation", () => {
 
     expect(screen.getByRole("main", { name: "Receipt Calendar" })).toBeInTheDocument();
   });
+
+  it("allows a user to open the receipt review workflow from the calendar", async () => {
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { name: /November 2026/i })).toBeInTheDocument();
+    screen.getByRole("button", { name: /review receipt/i }).click();
+
+    expect(screen.getByRole("main", { name: "Receipt Review" })).toBeInTheDocument();
+  });
 });

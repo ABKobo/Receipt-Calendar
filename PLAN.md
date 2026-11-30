@@ -4,23 +4,20 @@
 
 Deliver a submission-ready Receipt Calendar MVP where each uploaded image is an independent receipt, Vision LLM results remain drafts until explicit confirmation, confirmed receipts persist in SQLite, and confirmed receipts appear in a monthly calendar.
 
-## Current state
+## Current state (verified 2026-11-30)
 
 - FastAPI backend with health, analyze, confirm, receipt list/detail, and monthly calendar APIs.
 - Vision LLM adapter, normalization, validation, and manual fallback are implemented.
 - SQLite repository persists confirmed receipts and their items.
-- Backend test suite currently passes; frontend, export, Docker, CI, documentation, review, evidence, and PR remain incomplete.
+- Backend suite: 96 passed. Frontend suite: 8 passed. Frontend production build: passed.
 - `sample0.jpg`, `sample1.jpg`, local SQLite, caches, and unrelated working-tree entries are not submission artifacts.
 
 ## Remaining sequence
 
-1. Add React + TypeScript + Vite + Vitest foundation after npm dependency installation is authorized.
-2. Write Calendar UI tests first, verify Red, then implement the minimum Calendar UI.
-3. Complete the upload/review/edit/confirm user flow with explicit draft state.
-4. Add CSV/TSV export with tests.
-5. Add README, Dockerfile/Compose, and GitHub Actions with test-gated build/deploy.
-6. Perform an independent security, privacy, API, test, and deployment review; address findings in a dedicated fix commit.
-7. Collect only authentic evidence, verify GitHub access, create the PR, run CI, and merge only when permitted.
+1. Address review findings and record a dedicated fix commit.
+2. Capture authentic local application screenshots and verify Docker locally.
+3. If authorized, perform one minimal synthetic real LLM call and record only safe result fields.
+4. Configure GitHub access, push the branch, create the PR, run hosted CI, and merge only with permission.
 
 ## Test strategy
 
@@ -45,10 +42,10 @@ Deliver a submission-ready Receipt Calendar MVP where each uploaded image is an 
 
 ## Completion checklist
 
-- [ ] Frontend foundation and tests
-- [ ] Calendar UI and tests
-- [ ] Upload/review/edit/confirm flow
-- [ ] CSV/TSV export
+- [x] Frontend foundation and tests
+- [x] Calendar UI and tests
+- [x] Upload/review/edit/confirm flow
+- [x] CSV/TSV export
 - [ ] README and AGENTS.md aligned with implementation
 - [ ] Docker and CI test/build/deploy gates
 - [ ] Independent review and fix commit

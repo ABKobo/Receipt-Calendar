@@ -22,6 +22,7 @@ type CalendarResponse = {
 
 type AppProps = {
   initialMonth?: string;
+  onReview?: () => void;
 };
 
 function shiftMonth(month: string, amount: number) {
@@ -39,7 +40,7 @@ function monthLabel(month: string) {
   }).format(new Date(Date.UTC(year, value - 1, 1)));
 }
 
-function CalendarView({ initialMonth = "2026-11" }: AppProps) {
+function CalendarView({ initialMonth = "2026-11", onReview }: AppProps) {
   const [month, setMonth] = useState(initialMonth);
   const [calendar, setCalendar] = useState<CalendarResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -83,6 +84,9 @@ function CalendarView({ initialMonth = "2026-11" }: AppProps) {
   return (
     <main aria-label="Receipt Calendar">
       <header>
+        <button type="button" aria-label="review receipt" onClick={onReview}>
+          Review receipt
+        </button>
         <button aria-label="previous month" onClick={() => setMonth(shiftMonth(month, -1))}>
           Previous
         </button>
@@ -201,5 +205,7 @@ function UploadView() {
 }
 
 export default function App({ initialMonth = "2026-11", initialView = "calendar" }: ViewProps) {
-  return initialView === "upload" ? <UploadView /> : <CalendarView initialMonth={initialMonth} />;
+  const [view, setView] = useState(initialView);
+  if (view === "upload") return <UploadView />;
+  return <CalendarView initialMonth={initialMonth} onReview={() => setView("upload")} />;
 }

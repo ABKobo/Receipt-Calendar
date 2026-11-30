@@ -6,7 +6,7 @@ Only mark an item verified after collecting the named artifact or URL.
 |---|---|---|---|
 | Product | README and run instructions | `README.md` | [x] |
 | Product | Upload → draft → edit → confirm screenshot | `docs/evidence/screenshots/` | [ ] |
-| Product | Calendar and multiple receipts screenshot | `docs/evidence/screenshots/calendar-empty-2026-11.png` (empty calendar captured; multiple receipts pending) | [ ] |
+| Product | Calendar and multiple receipts screenshot | `docs/evidence/screenshots/calendar-multiple-2026-11.png` (synthetic data; two independent receipts on 2026-11-05) | [x] |
 | Product | CSV/TSV export evidence | `docs/evidence/` | [ ] |
 | TDD | Test-before-feature history | `git log --oneline` | [x] |
 | TDD | UI Red/Green tests | commits `2b4ef71`, `568da78` | [x] |

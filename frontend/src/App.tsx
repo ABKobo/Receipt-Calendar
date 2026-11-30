@@ -39,7 +39,7 @@ function monthLabel(month: string) {
   }).format(new Date(Date.UTC(year, value - 1, 1)));
 }
 
-export default function App({ initialMonth = "2026-11" }: AppProps) {
+function CalendarView({ initialMonth = "2026-11" }: AppProps) {
   const [month, setMonth] = useState(initialMonth);
   const [calendar, setCalendar] = useState<CalendarResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -122,4 +122,84 @@ export default function App({ initialMonth = "2026-11" }: AppProps) {
       )}
     </main>
   );
+}
+
+type ViewProps = AppProps & { initialView?: "calendar" | "upload" };
+
+function UploadView() {
+  const [draft, setDraft] = useState<Record<string, unknown> | null>(null);
+  const [error, setError] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+
+  async function analyze(file: File) {
+    setError(false);
+    setConfirmed(false);
+    const form = new FormData();
+    form.append("image", file);
+    try {
+      const response = await fetch("/receipts/analyze", { method: "POST", body: form });
+      if (!response.ok) throw new Error("analysis failed");
+      setDraft(await response.json());
+    } catch {
+      setDraft(null);
+      setError(true);
+    }
+  }
+
+  async function confirm() {
+    if (!draft) return;
+    try {
+      const response = await fetch("/receipts/confirm", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(draft),
+      });
+      if (!response.ok) throw new Error("confirmation failed");
+      setDraft(await response.json());
+      setConfirmed(true);
+    } catch {
+      setError(true);
+    }
+  }
+
+  return (
+    <main aria-label="Receipt Review">
+      <h1>Receipt Review</h1>
+      <label>
+        Receipt image
+        <input
+          aria-label="Receipt image"
+          type="file"
+          accept="image/jpeg,image/png"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void analyze(file);
+          }}
+        />
+      </label>
+      {error && <p role="alert">Unable to analyze receipt.</p>}
+      {draft && (
+        <section aria-label="receipt draft">
+          <p>{confirmed ? "Confirmed" : "Draft"}</p>
+          <label>
+            Store name
+            <input
+              aria-label="Store name"
+              value={String(draft.store_name ?? "")}
+              disabled={confirmed}
+              onChange={(event) => setDraft({ ...draft, store_name: event.target.value })}
+            />
+          </label>
+          <p>{String(draft.receipt_date ?? "Date unavailable")}</p>
+          <button type="button" onClick={() => void confirm()} disabled={confirmed}>
+            Confirm receipt
+          </button>
+        </section>
+      )}
+    </main>
+  );
+}
+
+export default function App({ initialMonth = "2026-11", initialView = "calendar" }: ViewProps) {
+  return initialView === "upload" ? <UploadView /> : <CalendarView initialMonth={initialMonth} />;
 }

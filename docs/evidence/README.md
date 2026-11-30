@@ -12,7 +12,7 @@ Only mark an item verified after collecting the named artifact or URL.
 | TDD | UI Red/Green tests | commits `2b4ef71`, `568da78` | [x] |
 | LLM | Mocked adapter/analyzer/fallback tests | `tests/` | [x] |
 | LLM | Successful real LLM call | safe smoke report | [ ] |
-| DevOps | Docker build | local Docker output | [ ] |
+| DevOps | Docker build and healthcheck | `docs/evidence/docker-2026-11-30.md` | [x] |
 | DevOps | Blocked CI run | GitHub Actions URL/screenshot | [ ] |
 | DevOps | Successful CI run | GitHub Actions URL/screenshot | [ ] |
 | Agent | Rules | `AGENTS.md` | [x] |

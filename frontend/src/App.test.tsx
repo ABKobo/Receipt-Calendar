@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import App from "./App";
 
@@ -13,8 +13,8 @@ describe("frontend foundation", () => {
     render(<App />);
 
     expect(await screen.findByRole("heading", { name: /November 2026/i })).toBeInTheDocument();
-    screen.getByRole("button", { name: /review receipt/i }).click();
+    fireEvent.click(screen.getByRole("button", { name: /review receipt/i }));
 
-    expect(screen.getByRole("main", { name: "Receipt Review" })).toBeInTheDocument();
+    expect(await screen.findByRole("main", { name: "Receipt Review" })).toBeInTheDocument();
   });
 });

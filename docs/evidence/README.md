@@ -17,8 +17,8 @@ Only mark an item verified after collecting the named artifact or URL.
 | DevOps | Successful CI run | GitHub Actions URL/screenshot | [ ] |
 | Agent | Rules | `AGENTS.md` | [x] |
 | Agent | Plan | `PLAN.md` | [x] |
-| Agent | Independent review | review report | [ ] |
-| Agent | Review fix commit | Git history | [ ] |
+| Agent | Independent review | `docs/evidence/review-2026-11-30.md` | [x] |
+| Agent | Review fix commit | `5895b9b` (navigation fix) | [x] |
 | GitHub | Pull Request URL | GitHub | [ ] |
 | GitHub | Merge status | GitHub | [ ] |
 | Deploy | Health URL | deployment platform | [ ] |

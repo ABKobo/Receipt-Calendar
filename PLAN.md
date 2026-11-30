@@ -46,8 +46,8 @@ Deliver a submission-ready Receipt Calendar MVP where each uploaded image is an 
 - [x] Calendar UI and tests
 - [x] Upload/review/edit/confirm flow
 - [x] CSV/TSV export
-- [ ] README and AGENTS.md aligned with implementation
+- [x] README and AGENTS.md aligned with implementation
 - [ ] Docker and CI test/build/deploy gates
-- [ ] Independent review and fix commit
+- [x] Independent review and fix commit
 - [ ] Evidence index and authentic screenshots
 - [ ] PR created, CI passed, and merge verified

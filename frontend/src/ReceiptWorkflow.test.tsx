@@ -49,4 +49,19 @@ describe("receipt review workflow", () => {
     expect(await screen.findByText(/unable to analyze receipt/i)).toBeInTheDocument();
     expect(screen.queryByText("bad request")).not.toBeInTheDocument();
   });
+
+  it("shows a separate safe message when confirmation fails", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify(draft), { status: 200 }))
+      .mockResolvedValueOnce(new Response("invalid receipt", { status: 400 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<App initialView="upload" />);
+    const file = new File([new Uint8Array([255, 216, 255])], "receipt.jpg", { type: "image/jpeg" });
+    fireEvent.change(screen.getByLabelText(/receipt image/i), { target: { files: [file] } });
+    fireEvent.click(await screen.findByRole("button", { name: /confirm receipt/i }));
+
+    expect(await screen.findByText(/unable to save receipt/i)).toBeInTheDocument();
+    expect(screen.queryByText("invalid receipt")).not.toBeInTheDocument();
+  });
 });

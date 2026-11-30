@@ -1,211 +1,32 @@
 import { useEffect, useMemo, useState } from "react";
 
-type Item = {
-  name: string | null;
-  quantity: number | null;
-  unit_price: number | null;
-  amount: number | null;
-};
+type Item = { name: string | null; quantity: number | null; unit_price: number | null; amount: number | null };
+type Receipt = { id: string; receipt_date: string; store_name: string | null; items: Item[]; total_amount: number | null };
+type CalendarResponse = { month: string; days: Record<string, Receipt[]> };
+type AppProps = { initialMonth?: string; onReview?: () => void };
 
-type Receipt = {
-  id: string;
-  receipt_date: string;
-  store_name: string | null;
-  items: Item[];
-  total_amount: number | null;
-};
-
-type CalendarResponse = {
-  month: string;
-  days: Record<string, Receipt[]>;
-};
-
-type AppProps = {
-  initialMonth?: string;
-  onReview?: () => void;
-};
-
-function shiftMonth(month: string, amount: number) {
-  const [year, value] = month.split("-").map(Number);
-  const date = new Date(Date.UTC(year, value - 1 + amount, 1));
-  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
-}
-
-function monthLabel(month: string) {
-  const [year, value] = month.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-US", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(Date.UTC(year, value - 1, 1)));
-}
+function shiftMonth(month: string, amount: number) { const [year, value] = month.split("-").map(Number); const date = new Date(Date.UTC(year, value - 1 + amount, 1)); return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`; }
+function monthLabel(month: string) { const [year, value] = month.split("-").map(Number); return new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, value - 1, 1))); }
 
 function CalendarView({ initialMonth = "2026-11", onReview }: AppProps) {
-  const [month, setMonth] = useState(initialMonth);
-  const [calendar, setCalendar] = useState<CalendarResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError(false);
-    fetch(`/calendar?month=${month}`)
-      .then((response) => {
-        if (!response.ok) throw new Error("calendar request failed");
-        return response.json() as Promise<CalendarResponse>;
-      })
-      .then((value) => {
-        if (active) setCalendar(value);
-      })
-      .catch(() => {
-        if (active) {
-          setCalendar(null);
-          setError(true);
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [month]);
-
-  const dates = useMemo(() => {
-    const [year, value] = month.split("-").map(Number);
-    const count = new Date(Date.UTC(year, value, 0)).getUTCDate();
-    return Array.from({ length: count }, (_, index) => `${month}-${String(index + 1).padStart(2, "0")}`);
-  }, [month]);
-
+  const [month, setMonth] = useState(initialMonth); const [calendar, setCalendar] = useState<CalendarResponse | null>(null); const [loading, setLoading] = useState(true); const [error, setError] = useState(false); const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  useEffect(() => { let active = true; setLoading(true); setError(false); fetch(`/calendar?month=${month}`).then((response) => { if (!response.ok) throw new Error("calendar request failed"); return response.json() as Promise<CalendarResponse>; }).then((value) => { if (active) setCalendar(value); }).catch(() => { if (active) { setCalendar(null); setError(true); } }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, [month]);
+  const dates = useMemo(() => { const [year, value] = month.split("-").map(Number); const count = new Date(Date.UTC(year, value, 0)).getUTCDate(); return Array.from({ length: count }, (_, index) => `${month}-${String(index + 1).padStart(2, "0")}`); }, [month]);
   const receipts = calendar ? Object.values(calendar.days).flat() : [];
+  return <main className="app-shell" aria-label="Receipt Calendar">
+    <header className="app-header"><div><p className="eyebrow">RECEIPT CALENDAR</p><p className="tagline">Your receipts, organized.</p></div><button className="button button-primary" type="button" aria-label="review receipt" onClick={onReview}><span aria-hidden="true">＋</span> Review receipt</button></header>
+    <section className="page-heading"><div><p className="eyebrow">MONTHLY OVERVIEW</p><h1>{monthLabel(month)}</h1><p className="muted">Confirmed receipts at a glance.</p></div><div className="month-controls" aria-label="Month navigation"><button className="icon-button" aria-label="previous month" onClick={() => setMonth(shiftMonth(month, -1))}>‹</button><button className="icon-button" aria-label="next month" onClick={() => setMonth(shiftMonth(month, 1))}>›</button></div></section>
+    <section className="calendar-card"><div className="calendar-summary"><span>Calendar</span><span className="summary-count">{receipts.length} confirmed</span></div><div className="weekday-row" aria-label="weekdays">{['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => <span key={day}>{day}</span>)}</div>
+      {loading && <p className="loading-state">Loading calendar...</p>}{error && <p className="error-message" role="alert">Unable to load calendar.</p>}{!loading && !error && <><section className="calendar-grid" aria-label="calendar dates">{dates.map((date) => { const dayReceipts = calendar?.days[date] ?? []; return <button className={`day-cell ${dayReceipts.length ? "has-receipts" : ""}`} key={date} aria-label={date} onClick={() => setSelectedDate(date)}><span className="day-number">{Number(date.slice(-2))}</span>{dayReceipts.map((receipt) => <article className="receipt-chip" key={receipt.id}><strong>{receipt.store_name ?? "Unnamed store"}</strong><span>{receipt.total_amount?.toLocaleString("en-US") ?? "—"}</span>{receipt.items.slice(0, 1).map((item) => <small key={`${receipt.id}-${item.name}`}>{item.name ?? "Unnamed item"}</small>)}</article>)}</button>; })}</section>{receipts.length === 0 && <p className="empty-state"><span aria-hidden="true">✦</span> No confirmed receipts yet. Review an image to get started.</p>}{selectedDate && <p className="selected-date">Selected date: <strong>{selectedDate}</strong></p>}</>}</section>
+  </main>;
+}
 
-  return (
-    <main aria-label="Receipt Calendar">
-      <header>
-        <button type="button" aria-label="review receipt" onClick={onReview}>
-          Review receipt
-        </button>
-        <button aria-label="previous month" onClick={() => setMonth(shiftMonth(month, -1))}>
-          Previous
-        </button>
-        <h1>{monthLabel(month)}</h1>
-        <button aria-label="next month" onClick={() => setMonth(shiftMonth(month, 1))}>
-          Next
-        </button>
-      </header>
-
-      {loading && <p>Loading calendar...</p>}
-      {error && <p role="alert">Unable to load calendar.</p>}
-      {!loading && !error && (
-        <>
-          <div aria-label="weekdays">
-            {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => <span key={day}>{day}</span>)}
-          </div>
-          <section aria-label="calendar dates">
-            {dates.map((date) => {
-              const dayReceipts = calendar?.days[date] ?? [];
-              return (
-                <button key={date} aria-label={date} onClick={() => setSelectedDate(date)}>
-                  <span>{Number(date.slice(-2))}</span>
-                  {dayReceipts.map((receipt) => (
-                    <article key={receipt.id}>
-                      <strong>{receipt.store_name ?? "Unnamed store"}</strong>
-                      <span>{receipt.total_amount?.toLocaleString("en-US") ?? "—"}</span>
-                      {receipt.items.map((item) => <small key={`${receipt.id}-${item.name}`}>{item.name ?? "Unnamed item"}</small>)}
-                    </article>
-                  ))}
-                </button>
-              );
-            })}
-          </section>
-          {receipts.length === 0 && <p>No confirmed receipts.</p>}
-          {selectedDate && <p>Selected date: {selectedDate}</p>}
-        </>
-      )}
-    </main>
-  );
+function UploadView({ onBack }: { onBack?: () => void }) {
+  const [draft, setDraft] = useState<Record<string, unknown> | null>(null); const [error, setError] = useState(false); const [confirmed, setConfirmed] = useState(false);
+  async function analyze(file: File) { setError(false); setConfirmed(false); const form = new FormData(); form.append("image", file); try { const response = await fetch("/receipts/analyze", { method: "POST", body: form }); if (!response.ok) throw new Error("analysis failed"); setDraft(await response.json()); } catch { setDraft(null); setError(true); } }
+  async function confirm() { if (!draft) return; try { const response = await fetch("/receipts/confirm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft) }); if (!response.ok) throw new Error("confirmation failed"); setDraft(await response.json()); setConfirmed(true); } catch { setError(true); } }
+  return <main className="app-shell" aria-label="Receipt Review"><header className="app-header"><div><p className="eyebrow">RECEIPT CALENDAR</p><p className="tagline">Review before you save.</p></div><button className="button button-quiet" type="button" aria-label="back to calendar" onClick={onBack}>← Calendar</button></header><section className="page-heading review-heading"><div><p className="eyebrow">STEP 1 · UPLOAD</p><h1>Review receipt</h1><p className="muted">Your result stays a draft until you confirm it.</p></div></section><section className="upload-card"><label className="upload-dropzone"><span className="upload-icon" aria-hidden="true">↑</span><strong>Upload a JPEG or PNG</strong><span className="muted">Choose one receipt image to analyze.</span><input aria-label="Receipt image" type="file" accept="image/jpeg,image/png" onChange={(event) => { const file = event.target.files?.[0]; if (file) void analyze(file); }} /></label></section>{error && <p className="error-message" role="alert">Unable to analyze receipt. Please try another image.</p>}{draft && <section className="draft-card" aria-label="receipt draft"><div className="draft-header"><div><p className="eyebrow">STEP 2 · REVIEW</p><h2>{confirmed ? "Receipt saved" : "Check your draft"}</h2></div><span className={`status-pill ${confirmed ? "confirmed" : "draft"}`}>{confirmed ? "Confirmed" : "Draft"}</span></div><label className="field-label">Store name<input aria-label="Store name" value={String(draft.store_name ?? "")} disabled={confirmed} onChange={(event) => setDraft({ ...draft, store_name: event.target.value })} /></label><p className="date-line">Receipt date <strong>{String(draft.receipt_date ?? "Date unavailable")}</strong></p><button className="button button-primary" type="button" onClick={() => void confirm()} disabled={confirmed}>{confirmed ? "Saved to calendar" : "Confirm receipt"}</button></section>}</main>;
 }
 
 type ViewProps = AppProps & { initialView?: "calendar" | "upload" };
-
-function UploadView() {
-  const [draft, setDraft] = useState<Record<string, unknown> | null>(null);
-  const [error, setError] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
-
-  async function analyze(file: File) {
-    setError(false);
-    setConfirmed(false);
-    const form = new FormData();
-    form.append("image", file);
-    try {
-      const response = await fetch("/receipts/analyze", { method: "POST", body: form });
-      if (!response.ok) throw new Error("analysis failed");
-      setDraft(await response.json());
-    } catch {
-      setDraft(null);
-      setError(true);
-    }
-  }
-
-  async function confirm() {
-    if (!draft) return;
-    try {
-      const response = await fetch("/receipts/confirm", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(draft),
-      });
-      if (!response.ok) throw new Error("confirmation failed");
-      setDraft(await response.json());
-      setConfirmed(true);
-    } catch {
-      setError(true);
-    }
-  }
-
-  return (
-    <main aria-label="Receipt Review">
-      <h1>Receipt Review</h1>
-      <label>
-        Receipt image
-        <input
-          aria-label="Receipt image"
-          type="file"
-          accept="image/jpeg,image/png"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) void analyze(file);
-          }}
-        />
-      </label>
-      {error && <p role="alert">Unable to analyze receipt.</p>}
-      {draft && (
-        <section aria-label="receipt draft">
-          <p>{confirmed ? "Confirmed" : "Draft"}</p>
-          <label>
-            Store name
-            <input
-              aria-label="Store name"
-              value={String(draft.store_name ?? "")}
-              disabled={confirmed}
-              onChange={(event) => setDraft({ ...draft, store_name: event.target.value })}
-            />
-          </label>
-          <p>{String(draft.receipt_date ?? "Date unavailable")}</p>
-          <button type="button" onClick={() => void confirm()} disabled={confirmed}>
-            Confirm receipt
-          </button>
-        </section>
-      )}
-    </main>
-  );
-}
-
-export default function App({ initialMonth = "2026-11", initialView = "calendar" }: ViewProps) {
-  const [view, setView] = useState(initialView);
-  if (view === "upload") return <UploadView />;
-  return <CalendarView initialMonth={initialMonth} onReview={() => setView("upload")} />;
-}
+export default function App({ initialMonth = "2026-11", initialView = "calendar" }: ViewProps) { const [view, setView] = useState(initialView); if (view === "upload") return <UploadView onBack={() => setView("calendar")} />; return <CalendarView initialMonth={initialMonth} onReview={() => setView("upload")} />; }

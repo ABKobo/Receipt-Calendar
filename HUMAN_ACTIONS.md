@@ -1,69 +1,61 @@
-# Human actions
+# 사용자 조치 사항
 
-## 1. Authorize/verify GitHub access
+## 1. GitHub 접근 권한 설정 및 확인
 
-Why: no Git remote or GitHub CLI authentication is currently configured, so push, PR creation, CI verification, and merge cannot be completed locally.
+이유: 현재 Git remote와 GitHub CLI 인증이 설정되어 있지 않아 branch push, Pull Request 생성, CI 확인 및 merge를 진행할 수 없습니다.
 
-Steps:
+절차:
 
-1. Install GitHub CLI from <https://cli.github.com/> if it is not installed.
-2. Run `gh auth login` and complete the browser login.
-3. Verify with `gh auth status`.
-4. Add the repository remote if needed:
+1. GitHub CLI가 없다면 <https://cli.github.com/>에서 설치합니다.
+2. PowerShell에서 `gh auth login`을 실행하고 브라우저 로그인을 완료합니다.
+3. `gh auth status`로 인증 상태를 확인합니다.
+4. 필요하면 프로젝트 루트에서 다음 명령으로 remote를 추가합니다.
 
    `git remote add origin https://github.com/ABKobo/Receipt-Calendar.git`
 
-5. Report the output of `gh auth status` without exposing tokens.
+5. 토큰을 노출하지 않은 `gh auth status` 결과를 전달합니다.
 
-Expected result: authenticated access to `ABKobo/Receipt-Calendar`.
+예상 결과: `ABKobo/Receipt-Calendar`에 대한 인증된 접근이 확인됩니다.
 
-## 2. Start Docker for build evidence
+## 2. Docker 실행 및 빌드 증거 확보
 
-Why: Docker CLI/daemon was unavailable during local verification.
+이유: 로컬 검증 당시 Docker daemon이 실행되고 있지 않았습니다.
 
-Steps:
+절차:
 
-1. Install or start Docker Desktop.
-2. Confirm `docker version` shows both client and server.
-3. Run `docker compose build` from the project root.
-4. Report the build result.
+1. Docker Desktop을 설치하거나 실행합니다.
+2. `docker version`을 실행하여 Client와 Server가 모두 표시되는지 확인합니다.
+3. 프로젝트 루트에서 `docker compose build`를 실행합니다.
+4. 빌드 결과를 전달합니다.
 
-## 3. Capture authentic application evidence
+## 3. 실제 애플리케이션 화면 증거 캡처
 
-Run the backend and frontend locally, then capture only real screens for upload, draft review, confirmation, Calendar, details, and export. Do not include API keys or real receipt PII.
+백엔드와 프론트엔드를 로컬에서 실행한 뒤 이미지 업로드, Draft 검토, 수정 및 Confirm, Calendar, Receipt 상세 정보, CSV/TSV Export 화면을 실제로 캡처합니다.
 
-## 4. Authorize one real synthetic LLM smoke test
+실제 실행 화면만 사용해야 합니다. API key, 실제 영수증 개인정보, 원본 이미지의 민감한 내용이 화면이나 캡처에 포함되지 않도록 합니다.
 
-Why: the rubric requires evidence of at least one successful real LLM call; all
-automated tests intentionally use mocks.
+## 4. 합성 데이터로 실제 LLM Smoke Test 1회 승인
 
-Prerequisites:
+이유: 과제 기준상 실제 LLM 호출 성공 증거가 최소 1회 필요합니다. 자동화 테스트에서는 의도적으로 mock만 사용합니다.
 
-1. Set `VISION_LLM_API_KEY` in the same PowerShell environment used to launch
-   the smoke-test command. Never paste the value into chat, source, logs, or a
-   screenshot.
-2. Set `VISION_LLM_MODEL=gpt-4o-mini`.
-3. Confirm that one minimal synthetic image/request is approved and that its
-   small API cost is acceptable.
+사전 조건:
 
-Expected result: exactly one request with SDK and application retries disabled,
-returning only safe fields such as `source=llm` and `status=draft`.
+1. Smoke Test를 실행할 동일한 PowerShell 환경에 `VISION_LLM_API_KEY`를 설정합니다. key 값은 채팅, 소스 코드, 로그 또는 스크린샷에 절대 입력하거나 기록하지 않습니다.
+2. `VISION_LLM_MODEL=gpt-4o-mini`를 설정합니다.
+3. 최소 합성 이미지와 1회 요청에 발생할 소액 비용을 확인하고 승인합니다.
 
-How to verify: report only SET/NOT SET, model name, request count, source,
-status, safe reason code, and safe warnings. Do not report the key, raw error,
-image bytes, or receipt contents.
+예상 결과: SDK retry와 application retry가 비활성화된 상태에서 요청이 정확히 1회 실행되고, `source=llm`, `status=draft`와 같은 안전한 필드만 확인됩니다.
 
-## 5. Configure deployment/CI access
+확인 방법: `SET/NOT SET`, 모델명, 요청 횟수, source, status, 안전한 reason code, 안전한 warnings만 보고합니다. API key, 원본 오류 메시지, image bytes 및 영수증 내용을 보고하지 않습니다.
 
-Why: hosted CI, blocked-run evidence, successful-run evidence, PR creation, and
-merge require GitHub access and a deployment provider/account.
+## 5. CI·배포 접근 권한 설정
 
-Steps after GitHub authentication:
+이유: Hosted CI, 실패 게이트 증거, 성공 실행 증거, Pull Request 생성 및 merge에는 GitHub 접근 권한과 배포 provider 계정이 필요합니다.
 
-1. Add `origin` as documented in section 1.
-2. Push `feature/receipt-calendar-mvp` without force.
-3. Open a PR to `main` and let `.github/workflows/ci.yml` run.
-4. Save the real failed-gate and successful-check URLs in
-   `docs/evidence/README.md`; do not fabricate either state.
-5. Configure the chosen deployment provider using environment/secret storage,
-   then record the real health URL and deployment run.
+GitHub 인증 후 절차:
+
+1. 1번 항목의 방법으로 `origin`을 추가합니다.
+2. `feature/receipt-calendar-mvp` branch를 force push 없이 push합니다.
+3. `main`을 대상으로 Pull Request를 생성하고 `.github/workflows/ci.yml`을 실행합니다.
+4. 실제 실패 게이트 URL과 성공 check URL을 `docs/evidence/README.md`에 기록합니다. 어느 상태도 만들어내거나 추측해서는 안 됩니다.
+5. 선택한 배포 provider에 환경변수 또는 secret manager를 사용해 설정하고, 실제 health URL과 배포 실행 결과를 기록합니다.

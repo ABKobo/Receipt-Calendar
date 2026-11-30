@@ -1,4 +1,7 @@
-from fastapi import Body, FastAPI, File, HTTPException, UploadFile
+from datetime import date
+import re
+
+from fastapi import Body, FastAPI, File, HTTPException, Query, UploadFile
 
 from real_receipt_analyzer import RealReceiptAnalyzer
 from receipt_analysis_workflow import analyze_receipt_workflow
@@ -82,3 +85,25 @@ def get_receipt(receipt_id: str) -> dict:
     if receipt is None:
         raise HTTPException(status_code=404, detail="receipt not found")
     return receipt
+
+
+@app.get("/calendar")
+def get_calendar(month: str = Query(...)) -> dict:
+    if not re.fullmatch(r"\d{4}-\d{2}", month):
+        raise HTTPException(status_code=400, detail="invalid month")
+    try:
+        date.fromisoformat(f"{month}-01")
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail="invalid month") from error
+
+    try:
+        receipts = receipt_repository.list_confirmed()
+    except Exception as error:
+        raise HTTPException(status_code=503, detail="calendar retrieval failed") from error
+
+    days = {}
+    for receipt in receipts:
+        receipt_date = receipt.get("receipt_date")
+        if isinstance(receipt_date, str) and receipt_date.startswith(f"{month}-"):
+            days.setdefault(receipt_date, []).append(receipt)
+    return {"month": month, "days": days}

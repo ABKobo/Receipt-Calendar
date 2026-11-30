@@ -1,7 +1,10 @@
 from datetime import date
+import csv
+import io
 import re
 
 from fastapi import Body, FastAPI, File, HTTPException, Query, UploadFile
+from fastapi.responses import PlainTextResponse
 
 from real_receipt_analyzer import RealReceiptAnalyzer
 from receipt_analysis_workflow import analyze_receipt_workflow
@@ -74,6 +77,54 @@ def list_receipts() -> list[dict]:
         return receipt_repository.list_confirmed()
     except Exception as error:
         raise HTTPException(status_code=503, detail="receipt retrieval failed") from error
+
+
+@app.get("/receipts/export", response_class=PlainTextResponse)
+def export_receipts(format: str = Query(...)) -> PlainTextResponse:
+    if format not in {"csv", "tsv"}:
+        raise HTTPException(status_code=400, detail="unsupported export format")
+    try:
+        receipts = receipt_repository.list_confirmed()
+    except Exception as error:
+        raise HTTPException(status_code=503, detail="receipt export failed") from error
+
+    output = io.StringIO(newline="")
+    delimiter = "\t" if format == "tsv" else ","
+    fields = [
+        "receipt_date",
+        "store_name",
+        "store_category",
+        "item_name",
+        "quantity",
+        "unit_price",
+        "amount",
+        "total_amount",
+        "source",
+        "status",
+    ]
+    writer = csv.DictWriter(output, fieldnames=fields, delimiter=delimiter)
+    writer.writeheader()
+    for receipt in receipts:
+        for item in receipt.get("items", []):
+            writer.writerow(
+                {
+                    "receipt_date": receipt.get("receipt_date"),
+                    "store_name": receipt.get("store_name"),
+                    "store_category": receipt.get("store_category"),
+                    "item_name": item.get("name"),
+                    "quantity": item.get("quantity"),
+                    "unit_price": item.get("unit_price"),
+                    "amount": item.get("amount"),
+                    "total_amount": receipt.get("total_amount"),
+                    "source": receipt.get("source"),
+                    "status": receipt.get("status"),
+                }
+            )
+    return PlainTextResponse(
+        output.getvalue(),
+        media_type="text/tab-separated-values" if format == "tsv" else "text/csv",
+        headers={"Content-Disposition": f'attachment; filename="receipts.{format}"'},
+    )
 
 
 @app.get("/receipts/{receipt_id}")

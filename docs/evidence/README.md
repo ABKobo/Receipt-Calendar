@@ -20,7 +20,7 @@ Only mark an item verified after collecting the named artifact or URL.
 | Agent | Independent review | `docs/evidence/review-2026-11-30.md` | [x] |
 | Agent | Review fix commit | `5895b9b` (navigation fix) | [x] |
 | GitHub | Pull Request URL | <https://github.com/ABKobo/Receipt-Calendar/pull/1> | [x] |
-| GitHub | Merge status | PR #1 merged; verified via GitHub API | [x] |
+| GitHub | Merge status | PR #6 merged; verified via GitHub API | [x] |
 | Deploy | Health URL | deployment platform | [ ] |
 
 Screenshots must be captured from the real application or CI. Never use mock output as evidence of a real LLM call, and never include keys or receipt PII.
@@ -31,6 +31,6 @@ Screenshots must be captured from the real application or CI. Never use mock out
 - Local frontend: `19 passed`; production build passed on 2026-12-01.
 - Default model: `gpt-5.6-luna`; focused model test and full backend suite passed.
 - Verification record: `docs/evidence/verification-2026-12-01.md`.
-- Follow-up PR: https://github.com/ABKobo/Receipt-Calendar/pull/2 (merged 2026-12-01, merge commit `03ee43b7ffa9ca9f4f1f3d506940fbc7fbcb3f0e`).
-- PR #2 CI: `test`, `frontend`, and `build` all passed.
+- Follow-up PRs #2 through #6 were merged. Latest: https://github.com/ABKobo/Receipt-Calendar/pull/6 (merged 2026-12-01, merge commit `092846f314cc118018b61167b91ff40c912edc83`).
+- PR #6 CI: `test`, `frontend`, and `build` all passed.
 - Docker daemon, authentic browser screenshots, real LLM success evidence, and deployment health remain unverified.

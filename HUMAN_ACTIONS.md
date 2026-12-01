@@ -28,6 +28,17 @@ docker compose up
 
 유료 요청이므로 승인된 Gateway/API 환경변수와 합성 이미지로만 진행합니다.
 
+현재 preflight 결과는 `provider=openai`, `model=gpt-5.6-luna`, `BAZE_API_KEY=NOT SET`입니다. 이 모델이 BAZE Gateway 모델이라면 요청 전에 다음처럼 같은 PowerShell 세션에서 provider와 Gateway 키를 함께 설정해야 합니다. 키 값은 절대 출력하지 마세요.
+
+```powershell
+$env:VISION_LLM_PROVIDER = "baze"
+$env:BAZE_API_KEY = "<승인된 BAZE 키>"
+$env:BAZE_BASE_URL = "https://factchat-cloud.mindlogic.ai/v1/gateway"
+$env:VISION_LLM_MODEL = "gpt-5.6-luna"
+```
+
+OpenAI를 직접 사용할 경우에는 `VISION_LLM_PROVIDER=openai`, OpenAI에서 실제 지원하는 Vision 모델, `VISION_LLM_API_KEY`를 사용해야 합니다. 두 설정을 섞지 마세요.
+
 1. 키 값은 출력하지 않고 SET 여부만 확인합니다.
 2. 요청 횟수는 정확히 1회로 제한합니다.
 3. `source`, `status`, 안전한 `reason`, `warnings`만 기록합니다.

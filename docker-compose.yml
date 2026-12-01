@@ -4,7 +4,10 @@ services:
     ports:
       - "8000:8000"
     environment:
+      VISION_LLM_PROVIDER: ${VISION_LLM_PROVIDER:-openai}
       VISION_LLM_API_KEY: ${VISION_LLM_API_KEY:-}
+      BAZE_API_KEY: ${BAZE_API_KEY:-}
+      BAZE_BASE_URL: ${BAZE_BASE_URL:-https://factchat-cloud.mindlogic.ai/v1/gateway}
       VISION_LLM_MODEL: ${VISION_LLM_MODEL:-gpt-5.6-luna}
       RECEIPT_DB_PATH: /app/data/receipt_calendar.sqlite3
     volumes:

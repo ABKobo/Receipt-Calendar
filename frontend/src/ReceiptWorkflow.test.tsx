@@ -64,4 +64,20 @@ describe("receipt review workflow", () => {
     expect(await screen.findByText(/unable to save receipt/i)).toBeInTheDocument();
     expect(screen.queryByText("invalid receipt")).not.toBeInTheDocument();
   });
+
+  it("shows only safe draft diagnostics", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      ...draft,
+      source: "manual",
+      reason: "api_key_missing",
+      items: [],
+    }), { status: 200 })));
+
+    render(<App initialView="upload" />);
+    const file = new File([new Uint8Array([255, 216, 255])], "receipt.jpg", { type: "image/jpeg" });
+    fireEvent.change(screen.getByLabelText(/receipt image/i), { target: { files: [file] } });
+
+    expect(await screen.findByText("manual")).toBeInTheDocument();
+    expect(screen.getByText("api_key_missing")).toBeInTheDocument();
+  });
 });

@@ -31,7 +31,7 @@ def test_calendar_returns_month_and_empty_days_for_empty_month(repository):
     response = TestClient(app).get("/calendar?month=2026-11")
 
     assert response.status_code == 200
-    assert response.json() == {"month": "2026-11", "days": {}}
+    assert response.json() == {"month": "2026-11", "days": {}, "total_amount": 0}
 
 
 def test_calendar_groups_confirmed_receipt_by_date(repository):

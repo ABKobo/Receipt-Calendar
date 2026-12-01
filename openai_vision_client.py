@@ -14,7 +14,7 @@ class OpenAIVisionClientError(RuntimeError):
 
 class OpenAIVisionClient:
     def __init__(self, model: str | None = None):
-        self.model = model or os.getenv("VISION_LLM_MODEL", "gpt-4o-mini")
+        self.model = model or os.getenv("VISION_LLM_MODEL", "gpt-5.6-luna")
 
     def analyze(self, image_bytes: bytes, prompt: str, api_key: str | None = None) -> str:
         provider = os.getenv("VISION_LLM_PROVIDER", "openai").strip().lower()

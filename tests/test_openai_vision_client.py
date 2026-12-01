@@ -69,6 +69,16 @@ def test_uses_configured_model_and_environment_api_key(monkeypatch):
     assert responses.calls[0]["model"] == "configured-vision"
 
 
+def test_uses_gpt_5_6_luna_as_default_model(monkeypatch):
+    responses = FakeResponses(response=types.SimpleNamespace(output_text="{}"))
+    install_fake_openai(monkeypatch, responses)
+    monkeypatch.delenv("VISION_LLM_MODEL", raising=False)
+
+    OpenAIVisionClient().analyze(IMAGE_BYTES, "prompt", "secret")
+
+    assert responses.calls[0]["model"] == "gpt-5.6-luna"
+
+
 def test_returns_png_data_url_for_png_bytes(monkeypatch):
     responses = FakeResponses(response=types.SimpleNamespace(output_text="{}"))
     install_fake_openai(monkeypatch, responses)

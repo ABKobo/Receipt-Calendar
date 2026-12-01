@@ -4,12 +4,13 @@
 
 Deliver a submission-ready Receipt Calendar MVP where each uploaded image is an independent receipt, Vision LLM results remain drafts until explicit confirmation, confirmed receipts persist in SQLite, and confirmed receipts appear in a monthly calendar.
 
-## Current state (verified 2026-11-30)
+## Current state (verified 2026-12-01)
 
 - FastAPI backend with health, analyze, confirm, receipt list/detail, and monthly calendar APIs.
 - Vision LLM adapter, normalization, validation, and manual fallback are implemented.
 - SQLite repository persists confirmed receipts and their items.
-- Backend suite: 96 passed. Frontend suite: 8 passed. Frontend production build: passed.
+- Backend suite: 104 passed. Frontend suite: 19 passed. Frontend production build: passed.
+- Default Vision model: `gpt-5.6-luna`; BAZE Gateway configuration is documented and credentials remain environment-only.
 - `sample0.jpg`, `sample1.jpg`, local SQLite, caches, and unrelated working-tree entries are not submission artifacts.
 
 ## Remaining sequence

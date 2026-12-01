@@ -26,7 +26,7 @@ GET http://127.0.0.1:8000/health
 
 ## Configuration
 
-Set `VISION_LLM_API_KEY` only as an environment variable. Optionally set `VISION_LLM_MODEL` (default: `gpt-4o-mini`). Never commit `.env`, keys, images, or raw LLM responses.
+Set the provider credentials only as environment variables. The default model is `gpt-5.6-luna`; for this BAZE Gateway model, set `VISION_LLM_PROVIDER=baze`, `BAZE_API_KEY`, and `BAZE_BASE_URL`. Never commit `.env`, keys, images, or raw LLM responses.
 
 ## Tests
 

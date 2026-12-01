@@ -6,7 +6,7 @@ Only mark an item verified after collecting the named artifact or URL.
 |---|---|---|---|
 | Product | README and run instructions | `README.md` | [x] |
 | Product | Upload → draft → edit → confirm screenshot | `docs/evidence/screenshots/` | [ ] |
-| Product | Calendar and multiple receipts screenshot | `docs/evidence/screenshots/calendar-multiple-2026-11.png` (synthetic data; two independent receipts on 2026-11-05) | [x] |
+| Product | Calendar and multiple receipts screenshot | `docs/evidence/screenshots/` | [ ] |
 | Product | CSV/TSV export evidence | `docs/evidence/` | [ ] |
 | TDD | Test-before-feature history | `git log --oneline` | [x] |
 | TDD | UI Red/Green tests | commits `2b4ef71`, `568da78` | [x] |
@@ -27,8 +27,9 @@ Screenshots must be captured from the real application or CI. Never use mock out
 
 ## Latest verification
 
-- Local backend: `103 passed` on 2026-12-01.
+- Local backend: `104 passed` on 2026-12-01.
 - Local frontend: `19 passed`; production build passed on 2026-12-01.
+- Default model: `gpt-5.6-luna`; focused model test and full backend suite passed.
 - Verification record: `docs/evidence/verification-2026-12-01.md`.
 - Follow-up PR: https://github.com/ABKobo/Receipt-Calendar/pull/2 (merged 2026-12-01, merge commit `03ee43b7ffa9ca9f4f1f3d506940fbc7fbcb3f0e`).
 - PR #2 CI: `test`, `frontend`, and `build` all passed.

@@ -13,8 +13,8 @@ Only mark an item verified after collecting the named artifact or URL.
 | LLM | Mocked adapter/analyzer/fallback tests | `tests/` | [x] |
 | LLM | Successful real LLM call | safe smoke report | [ ] |
 | DevOps | Docker build and healthcheck | `docs/evidence/docker-2026-11-30.md` | [x] |
-| DevOps | Blocked CI run | `docs/evidence/ci-2026-11-30.md` | [x] |
-| DevOps | Successful CI run | `docs/evidence/ci-2026-11-30.md` | [x] |
+| DevOps | Blocked CI run | [GitHub Actions run 46392764926](https://github.com/ABKobo/Receipt-Calendar/actions/runs/46392764926) (`pytest` missing) | [x] |
+| DevOps | Successful CI run | [GitHub Actions run 46604113059](https://github.com/ABKobo/Receipt-Calendar/actions/runs/46604113059) | [x] |
 | Agent | Rules | `AGENTS.md` | [x] |
 | Agent | Plan | `PLAN.md` | [x] |
 | Agent | Independent review | `docs/evidence/review-2026-11-30.md` | [x] |

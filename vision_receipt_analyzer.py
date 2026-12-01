@@ -10,7 +10,9 @@ from receipt_validation import validate_receipt
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 EXTRACTION_PROMPT = (
     "Extract receipt_date, store_name, store_category, items with name, quantity, "
-    "unit_price, amount, and total_amount as JSON. Do not guess unreadable values."
+    "unit_price, amount, and total_amount as JSON. "
+    "store_category must be one of: grocery, restaurant, cafe, retail, transport, other. "
+    "Do not guess unreadable values. Return JSON only."
 )
 
 
@@ -18,7 +20,10 @@ def analyze_receipt_image(image_bytes: bytes, client, api_key: str | None = None
     if not _is_supported_image(image_bytes):
         return create_manual_fallback_draft("invalid_image")
 
-    key = api_key or os.getenv("VISION_LLM_API_KEY")
+    provider = os.getenv("VISION_LLM_PROVIDER", "openai").strip().lower()
+    key = api_key or os.getenv(
+        "BAZE_API_KEY" if provider == "baze" else "VISION_LLM_API_KEY"
+    )
     if not key:
         return create_manual_fallback_draft("api_key_missing")
 

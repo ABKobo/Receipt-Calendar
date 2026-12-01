@@ -6,7 +6,7 @@ Only mark an item verified after collecting the named artifact or URL.
 |---|---|---|---|
 | Product | README and run instructions | `README.md` | [x] |
 | Product | Upload → draft → edit → confirm screenshot | `docs/evidence/screenshots/` | [ ] |
-| Product | Calendar and multiple receipts screenshot | `docs/evidence/screenshots/` | [ ] |
+| Product | Calendar and multiple receipts screenshot | `docs/evidence/screenshots/calendar-multiple-2026-11.png` (synthetic data; two independent receipts on 2026-11-05) | [x] |
 | Product | CSV/TSV export evidence | `docs/evidence/` | [ ] |
 | TDD | Test-before-feature history | `git log --oneline` | [x] |
 | TDD | UI Red/Green tests | commits `2b4ef71`, `568da78` | [x] |
@@ -20,7 +20,7 @@ Only mark an item verified after collecting the named artifact or URL.
 | Agent | Independent review | `docs/evidence/review-2026-11-30.md` | [x] |
 | Agent | Review fix commit | `5895b9b` (navigation fix) | [x] |
 | GitHub | Pull Request URL | <https://github.com/ABKobo/Receipt-Calendar/pull/1> | [x] |
-| GitHub | Merge status | GitHub | [ ] |
+| GitHub | Merge status | PR #1 merged; verified via GitHub API | [x] |
 | Deploy | Health URL | deployment platform | [ ] |
 
 Screenshots must be captured from the real application or CI. Never use mock output as evidence of a real LLM call, and never include keys or receipt PII.

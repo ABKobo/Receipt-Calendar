@@ -31,7 +31,8 @@ class ReceiptRepository:
                     source TEXT,
                     status TEXT NOT NULL,
                     reason TEXT,
-                    warnings TEXT NOT NULL
+                    warnings TEXT NOT NULL,
+                    notes TEXT
                 );
                 CREATE TABLE IF NOT EXISTS receipt_items (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -45,6 +46,9 @@ class ReceiptRepository:
                 );
                 """
             )
+            columns = {row[1] for row in connection.execute("PRAGMA table_info(receipts)")}
+            if "notes" not in columns:
+                connection.execute("ALTER TABLE receipts ADD COLUMN notes TEXT")
 
     def schema_ready(self) -> bool:
         with self._connect() as connection:
@@ -69,8 +73,8 @@ class ReceiptRepository:
                 """
                 INSERT INTO receipts
                     (id, created_at, receipt_date, store_name, store_category,
-                     total_amount, source, status, reason, warnings)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    total_amount, source, status, reason, warnings, notes)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     receipt_id,
@@ -83,6 +87,7 @@ class ReceiptRepository:
                     receipt["status"],
                     receipt.get("reason"),
                     json.dumps(warnings),
+                    receipt.get("notes") or None,
                 ),
             )
             for item_order, item in enumerate(receipt.get("items") or []):
@@ -123,6 +128,34 @@ class ReceiptRepository:
         result["warnings"] = json.loads(result["warnings"])
         result["items"] = [dict(item) for item in items]
         return result
+
+    def delete(self, receipt_id: str) -> bool:
+        with self._connect() as connection:
+            cursor = connection.execute("DELETE FROM receipts WHERE id = ?", (receipt_id,))
+            return cursor.rowcount == 1
+
+    def update_confirmed(self, receipt_id: str, receipt: dict) -> bool:
+        if receipt.get("status") != "confirmed":
+            raise ValueError("only confirmed receipts can be updated")
+        with self._connect() as connection:
+            exists = connection.execute("SELECT 1 FROM receipts WHERE id = ?", (receipt_id,)).fetchone()
+            if exists is None:
+                return False
+            connection.execute(
+                """UPDATE receipts SET receipt_date=?, store_name=?, store_category=?,
+                   total_amount=?, source=?, status=?, reason=?, warnings=?, notes=? WHERE id=?""",
+                (receipt.get("receipt_date"), receipt.get("store_name"), receipt.get("store_category"),
+                 receipt.get("total_amount"), receipt.get("source"), "confirmed", receipt.get("reason"),
+                 json.dumps(receipt.get("warnings") or []), receipt.get("notes") or None, receipt_id),
+            )
+            connection.execute("DELETE FROM receipt_items WHERE receipt_id = ?", (receipt_id,))
+            for item_order, item in enumerate(receipt.get("items") or []):
+                connection.execute(
+                    """INSERT INTO receipt_items (receipt_id, name, quantity, unit_price, amount, item_order)
+                       VALUES (?, ?, ?, ?, ?, ?)""",
+                    (receipt_id, item.get("name"), item.get("quantity"), item.get("unit_price"), item.get("amount"), item_order),
+                )
+        return True
 
     def list_confirmed(self) -> list[dict]:
         with self._connect() as connection:

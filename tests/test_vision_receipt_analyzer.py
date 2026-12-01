@@ -55,6 +55,26 @@ def test_uses_environment_api_key_when_not_explicitly_provided(monkeypatch):
     assert client.calls[0][2] == "environment-key"
 
 
+def test_uses_baze_environment_api_key_when_baze_provider_selected(monkeypatch):
+    monkeypatch.setenv("VISION_LLM_PROVIDER", "baze")
+    monkeypatch.delenv("VISION_LLM_API_KEY", raising=False)
+    monkeypatch.setenv("BAZE_API_KEY", "baze-environment-key")
+    client = FakeVisionClient(valid_llm_response())
+
+    analyze_receipt_image(VALID_JPEG, client)
+
+    assert client.calls[0][2] == "baze-environment-key"
+
+
+def test_prompt_constrains_category_to_supported_values():
+    client = FakeVisionClient(valid_llm_response())
+
+    analyze_receipt_image(VALID_JPEG, client, api_key="test-key")
+
+    prompt = client.calls[0][1]
+    assert "grocery, restaurant, cafe, retail, transport, other" in prompt
+
+
 def test_returns_manual_fallback_when_client_fails():
     class FailingClient:
         def analyze(self, image_bytes, prompt, api_key):

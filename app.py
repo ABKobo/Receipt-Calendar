@@ -141,6 +141,34 @@ def get_receipt(receipt_id: str) -> dict:
     return receipt
 
 
+@app.delete("/receipts/{receipt_id}")
+def delete_receipt(receipt_id: str) -> dict[str, str]:
+    try:
+        deleted = receipt_repository.delete(receipt_id)
+    except Exception as error:
+        raise HTTPException(status_code=503, detail="receipt deletion failed") from error
+    if not deleted:
+        raise HTTPException(status_code=404, detail="receipt not found")
+    return {"status": "deleted"}
+
+
+@app.put("/receipts/{receipt_id}")
+def update_receipt(receipt_id: str, receipt: dict = Body(...)) -> dict:
+    updated = _validate_confirm_payload(receipt.copy())
+    updated["status"] = "confirmed"
+    try:
+        if not receipt_repository.update_confirmed(receipt_id, updated):
+            raise HTTPException(status_code=404, detail="receipt not found")
+        saved = receipt_repository.get_by_id(receipt_id)
+    except HTTPException:
+        raise
+    except Exception as error:
+        raise HTTPException(status_code=422, detail="receipt update failed") from error
+    if saved is None:
+        raise HTTPException(status_code=422, detail="receipt update failed")
+    return saved
+
+
 @app.get("/calendar")
 def get_calendar(month: str = Query(...)) -> dict:
     if not re.fullmatch(r"\d{4}-\d{2}", month):
@@ -160,4 +188,10 @@ def get_calendar(month: str = Query(...)) -> dict:
         receipt_date = receipt.get("receipt_date")
         if isinstance(receipt_date, str) and receipt_date.startswith(f"{month}-"):
             days.setdefault(receipt_date, []).append(receipt)
-    return {"month": month, "days": days}
+    total_amount = sum(
+        receipt.get("total_amount") or 0
+        for receipt in receipts
+        if isinstance(receipt.get("receipt_date"), str)
+        and receipt["receipt_date"].startswith(f"{month}-")
+    )
+    return {"month": month, "days": days, "total_amount": total_amount}

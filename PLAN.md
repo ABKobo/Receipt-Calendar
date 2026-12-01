@@ -17,7 +17,7 @@ Deliver a submission-ready Receipt Calendar MVP where each uploaded image is an 
 1. Address review findings and record a dedicated fix commit.
 2. Capture authentic local application screenshots and verify Docker locally.
 3. If authorized, perform one minimal synthetic real LLM call and record only safe result fields.
-4. Configure GitHub access, push the branch, create the PR, run hosted CI, and merge only with permission.
+4. Configure GitHub access, push the branch, create the PR, run hosted CI, and merge only with permission. (PR/CI merge verification completed.)
 
 ## Test strategy
 
@@ -47,7 +47,7 @@ Deliver a submission-ready Receipt Calendar MVP where each uploaded image is an 
 - [x] Upload/review/edit/confirm flow
 - [x] CSV/TSV export
 - [x] README and AGENTS.md aligned with implementation
-- [ ] Docker and CI test/build/deploy gates
+- [x] Docker and CI test/build gates; deployment health remains unverified
 - [x] Independent review and fix commit
 - [ ] Evidence index and authentic screenshots
-- [ ] PR created, CI passed, and merge verified
+- [x] PR created, CI passed, and merge verified

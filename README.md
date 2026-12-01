@@ -60,10 +60,17 @@ Run the frontend dev server in a second terminal with `npm run dev`. The Vite de
 With Docker running:
 
 ```powershell
+$env:VISION_LLM_PROVIDER = "baze"
+$env:BAZE_API_KEY = "<approved-key-in-your-local-session>"
+$env:BAZE_BASE_URL = "https://factchat-cloud.mindlogic.ai/v1/gateway"
+$env:VISION_LLM_MODEL = "gpt-5.6-luna"
 docker compose up --build
 ```
 
-The API is then available at `http://localhost:8000`. Do not place API keys in the compose file; pass them through the environment or a secret manager.
+The API is then available at `http://localhost:8000`. `docker-compose.yml` forwards
+these environment variables to the container; it does not contain a key. In CI/CD,
+inject the key from the platform secret store (for example, GitHub Actions Secrets)
+before running Compose. Never commit `.env`, API keys, or terminal output containing them.
 
 ## Product status
 

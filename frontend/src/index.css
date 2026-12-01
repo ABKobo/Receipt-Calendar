@@ -54,5 +54,7 @@ h2 { margin: 2px 0 0; font-size: 1.45rem; }
 .field-label input { padding: 12px 14px; color: #182230; background: #f8fafc; border: 1px solid #dce4ef; border-radius: 10px; outline: none; }
 .field-label input:focus { border-color: #2864f0; box-shadow: 0 0 0 3px #2864f01c; }
 .date-line { margin: 0 0 22px; color: #718096; font-size: .9rem; }
+.diagnostic-line { margin: -12px 0 20px; color: #718096; font-size: .78rem; }
+.diagnostic-line strong { color: #526174; }
 .date-line strong { margin-left: 8px; color: #182230; }
 @media (max-width: 700px) { .app-shell { width: min(100% - 24px, 560px); padding-top: 20px; } .app-header { align-items: flex-start; padding-bottom: 32px; } .app-header .button { padding: 10px 12px; } .page-heading { align-items: flex-end; } .calendar-grid { gap: 4px; padding: 8px; } .day-cell { min-height: 76px; padding: 6px; } .receipt-chip { padding: 5px; font-size: .62rem; } .weekday-row { padding: 0 8px; } }

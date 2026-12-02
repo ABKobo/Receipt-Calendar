@@ -86,10 +86,37 @@ class OpenAIVisionClient:
                 "OpenAI Vision request failed", code=_classify_error(error)
             ) from error
 
+    def analyze_text(self, prompt: str, api_key: str | None = None) -> str:
+        provider = os.getenv("VISION_LLM_PROVIDER", "openai").strip().lower()
+        key = api_key or (os.getenv("BAZE_API_KEY") if provider == "baze" else os.getenv("VISION_LLM_API_KEY"))
+        base_url = os.getenv("BAZE_BASE_URL") if provider == "baze" else os.getenv("VISION_LLM_BASE_URL")
+        if not key:
+            raise OpenAIVisionClientError("LLM key is not configured", code="api_key_missing")
+        try:
+            from openai import OpenAI
+            kwargs = {"api_key": key, "max_retries": 0}
+            if base_url:
+                kwargs["base_url"] = base_url
+            client = OpenAI(**kwargs)
+            if provider == "baze":
+                response = client.chat.completions.create(
+                    model=self.model,
+                    messages=[{"role": "user", "content": prompt}],
+                )
+                return response.choices[0].message.content
+            response = client.responses.create(model=self.model, input=prompt)
+            return response.output_text
+        except OpenAIVisionClientError:
+            raise
+        except Exception as error:
+            raise OpenAIVisionClientError("LLM text request failed", code=_classify_error(error)) from error
+
 
 def _classify_error(error: Exception) -> str:
     error_name = type(error).__name__.lower()
     status_code = getattr(error, "status_code", None)
+    if not isinstance(status_code, int):
+        status_code = None
     if status_code in {401, 403}:
         return "authentication"
     if status_code in {400, 404, 422}:
